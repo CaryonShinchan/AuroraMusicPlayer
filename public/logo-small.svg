@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="极光音乐">
+  <defs>
+    <linearGradient id="aus-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset=".36" stop-color="#6366F1"/>
+      <stop offset=".7" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <clipPath id="aus-clip"><rect width="512" height="512" rx="132"/></clipPath>
+  </defs>
+  <g clip-path="url(#aus-clip)">
+    <rect width="512" height="512" fill="url(#aus-bg)"/>
+    <g fill="#FFFFFF">
+      <ellipse cx="198" cy="358" rx="88" ry="78" transform="rotate(-12 198 358)"/>
+      <rect x="246" y="102" width="62" height="256" rx="31"/>
+      <path d="M277 116 C 346 128 390 172 388 218 C 386 244 376 262 360 274"
+            fill="none" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

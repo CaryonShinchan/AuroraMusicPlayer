@@ -1,0 +1,92 @@
+{
+  "name": "aurora-music-player",
+  "version": "1.0.0",
+  "description": "极光音乐播放器 - 无广告、无损FLAC下载、歌词封面齐全的科技感音乐播放器",
+  "main": "electron/main.js",
+  "author": "Aurora Music",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "desktop": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "test": "node test/parse.test.js",
+    "dist": "npm run icon && electron-builder --win nsis"
+  },
+  "keywords": [
+    "music",
+    "player",
+    "flac",
+    "lossless",
+    "无损",
+    "音乐播放器"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "node-id3": "^0.2.6"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.aurora.musicplayer",
+    "productName": "AuroraMusic",
+    "copyright": "仅供学习交流使用，请支持正版音乐",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "lib/**/*",
+      "public/**/*",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map",
+      "!**/_*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "AuroraMusic-${version}-Setup.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "极光音乐",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "build/afterPack.js",
+    "extraResources": [
+      {
+        "from": "vendor/go-music-api",
+        "to": "go-music-api",
+        "filter": [
+          "go-music-api.exe",
+          "LICENSE",
+          "README.md"
+        ]
+      }
+    ]
+  }
+}

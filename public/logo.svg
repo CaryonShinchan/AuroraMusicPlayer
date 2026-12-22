@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="极光音乐">
+  <defs>
+    <linearGradient id="au-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset=".34" stop-color="#6366F1"/>
+      <stop offset=".68" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="au-sheen" cx=".3" cy=".18" r=".8">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="au-shade" cx=".78" cy=".86" r=".7">
+      <stop offset="0" stop-color="#1E1B4B" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="au-clip"><rect width="512" height="512" rx="132"/></clipPath>
+  </defs>
+  <g clip-path="url(#au-clip)">
+    <rect width="512" height="512" fill="url(#au-bg)"/>
+    <rect width="512" height="512" fill="url(#au-sheen)"/>
+    <rect width="512" height="512" fill="url(#au-shade)"/>
+    <g fill="#FFFFFF">
+      <ellipse cx="204" cy="352" rx="74" ry="65" transform="rotate(-14 204 352)"/>
+      <rect x="250" y="112" width="42" height="244" rx="21"/>
+      <path d="M273 122 C 334 131 374 170 372 212 C 370 234 362 250 350 261"
+            fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

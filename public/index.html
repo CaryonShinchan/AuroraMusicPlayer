@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极光音乐 · Aurora Music</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 沉浸式背景 -->
+  <div class="bg-layer">
+    <div class="bg-blur" id="bg-blur"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+  </div>
+
+  <!-- 桌面端自定义标题栏 (仅 Electron 无边框窗口显示) -->
+  <header class="titlebar" id="titlebar" hidden>
+    <div class="tb-brand">
+      <img class="tb-logo" src="logo-tiny.svg" alt="" draggable="false" />
+      <span class="tb-title">极光音乐</span>
+    </div>
+    <div class="tb-controls">
+      <button class="tb-btn" id="tb-min" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"/></svg>
+      </button>
+      <button class="tb-btn" id="tb-max" title="最大化" aria-label="最大化">
+        <svg class="ico-max" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1"/></svg>
+        <svg class="ico-restore" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 4V2.4h5.6V8H8"/><rect x="2.4" y="4" width="5.6" height="5.6" rx="1"/></svg>
+      </button>
+      <button class="tb-btn tb-close" id="tb-close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg class="logo-mark" viewBox="0 0 512 512" aria-hidden="true">
+            <defs>
+              <linearGradient id="lgn-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22D3EE"/>
+                <stop offset=".34" stop-color="#6366F1"/>
+                <stop offset=".68" stop-color="#A855F7"/>
+                <stop offset="1" stop-color="#EC4899"/>
+              </linearGradient>
+              <radialGradient id="lgn-sheen" cx=".3" cy=".18" r=".8">
+                <stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/>
+                <stop offset=".55" stop-color="#FFFFFF" stop-opacity=".06"/>
+                <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lgn-shade" cx=".78" cy=".86" r=".7">
+                <stop offset="0" stop-color="#1E1B4B" stop-opacity=".38"/>
+                <stop offset="1" stop-color="#1E1B4B" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="lgn-clip"><rect width="512" height="512" rx="132"/></clipPath>
+            </defs>
+            <g clip-path="url(#lgn-clip)">
+              <rect width="512" height="512" fill="url(#lgn-bg)"/>
+              <rect width="512" height="512" fill="url(#lgn-sheen)"/>
+              <rect width="512" height="512" fill="url(#lgn-shade)"/>
+              <g fill="#FFFFFF">
+                <ellipse cx="204" cy="352" rx="74" ry="65" transform="rotate(-14 204 352)"/>
+                <rect x="250" y="112" width="42" height="244" rx="21"/>
+                <path d="M273 122 C 334 131 374 170 372 212 C 370 234 362 250 350 261"
+                      fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="logo-text">极光音乐<small>AURORA</small></div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="home" data-tip="首页">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          <span>首页</span>
+        </button>
+        <button class="nav-item" data-view="favorites" data-tip="我的收藏">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>我的收藏</span>
+          <em class="nav-badge" id="nav-fav-badge" hidden></em>
+        </button>
+        <button class="nav-item" data-view="downloads" data-tip="下载管理">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          <span>下载管理</span>
+          <em class="nav-badge" id="nav-download-badge" hidden></em>
+        </button>
+        <div class="nav-group" id="nav-group-playlists">
+          <button class="nav-item nav-parent" data-view="playlists" id="nav-playlists" data-tip="歌单">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 4v4"/></svg>
+            <img class="nav-cover" id="nav-playlist-cover" alt="" hidden />
+            <span>歌单</span>
+            <svg class="nav-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <div class="nav-sub" id="nav-sub-playlists" hidden></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="icon-btn" id="btn-collapse" title="收起侧边栏" aria-label="收起侧边栏" data-tip="收起侧边栏">
+          <svg class="collapse-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="设置" aria-label="设置" data-tip="设置">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" title="皮肤" aria-label="切换皮肤" data-tip="切换皮肤">
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主区域 -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn back-btn" id="btn-back" title="返回" aria-label="返回" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="search-box-wrap">
+          <div class="search-box" id="search-box">
+            <button class="s-lead" id="search-go" type="button" title="搜索" aria-label="搜索">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+            <input id="search-input" type="text" placeholder="搜索歌曲、歌手、专辑…" autocomplete="off" />
+            <button class="s-clear" id="search-clear" type="button" title="清空" aria-label="清空" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="source-select">
+              <select id="source-select" title="音乐源"></select>
+            </div>
+          </div>
+          <div class="search-history" id="search-history" hidden></div>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <!-- 首页 -->
+        <section id="view-home" class="view active">
+          <div class="hero">
+            <div class="hero-glow"></div>
+            <p class="hero-kicker">LOSSLESS · FLAC · 无广告</p>
+            <h1 class="hero-title">聆听<span class="grad">无损</span>之美</h1>
+            <p class="hero-sub">搜索你喜欢的音乐，在线播放、下载无损 FLAC，封面与歌词一应俱全。</p>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>热门搜索</h2></div>
+            <div class="hot-tags" id="hot-tags"></div>
+          </div>
+
+          <div class="section" id="recent-section" hidden>
+            <div class="section-head"><h2>最近播放</h2><button class="link-btn" id="clear-recent">清空</button></div>
+            <div class="song-list" id="recent-list"></div>
+          </div>
+        </section>
+
+        <!-- 搜索结果 -->
+        <section id="view-search" class="view">
+          <div class="result-head">
+            <h2 id="result-title">搜索结果</h2>
+            <span class="result-count" id="result-count"></span>
+          </div>
+          <div class="source-notice" id="source-notice" hidden></div>
+          <div class="song-list" id="result-list"></div>
+          <div class="empty" id="result-empty" hidden>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <p>输入关键词开始搜索</p>
+          </div>
+        </section>
+
+        <!-- 专辑详情 -->
+        <section id="view-album" class="view">
+          <div class="album-hero">
+            <div class="album-cover-wrap">
+              <img class="album-cover" id="al-cover" alt="" />
+            </div>
+            <div class="album-info">
+              <p class="album-tag">专辑</p>
+              <h1 class="album-name" id="al-name">—</h1>
+              <p class="album-artist" id="al-artist">—</p>
+              <p class="album-date" id="al-date"></p>
+              <div class="album-actions">
+                <button class="btn-primary al-playall" id="al-playall">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>
+                  <span>播放全部</span>
+                </button>
+                <button class="btn-ghost" id="al-fav">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span>收藏</span>
+                </button>
+                <button class="btn-ghost icon-only" id="al-more" title="更多" aria-label="更多">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="album-tabs" id="album-tabs">
+            <button class="atab active" data-atab="songs">歌曲 <em id="al-count">0</em></button>
+            <button class="atab" data-atab="info">专辑信息</button>
+          </div>
+
+          <div id="al-songs-pane">
+            <div class="al-head">
+              <span class="al-h-idx">#</span>
+              <span class="al-h-fav"></span>
+              <span class="al-h-title">歌曲</span>
+              <span class="al-h-artist">歌手</span>
+              <span class="al-h-dur">时长</span>
+              <span></span>
+            </div>
+            <div class="song-list album-list" id="al-songs"></div>
+            <div class="empty" id="al-empty" hidden>
+              <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <p>专辑暂无歌曲</p>
+            </div>
+          </div>
+
+          <div id="al-info-pane" hidden>
+            <div class="album-meta" id="al-meta"></div>
+            <p class="album-desc" id="al-desc"></p>
+          </div>
+        </section>
+
+        <!-- 我的收藏 -->
+        <section id="view-favorites" class="view">
+          <div class="result-head">
+            <h2>我的收藏</h2>
+            <span class="result-count" id="fav-count"></span>
+          </div>
+          <div class="song-list" id="fav-list"></div>
+          <div class="empty" id="fav-empty">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <p>还没有收藏，点击播放栏的 ♥ 收藏喜欢的歌</p>
+          </div>
+        </section>
+
+        <!-- 歌单 -->
+        <section id="view-playlists" class="view">
+          <div class="result-head">
+            <h2>我的歌单</h2>
+            <div class="head-actions">
+              <button class="btn-ghost" id="btn-new-playlist">+ 新建歌单</button>
+              <button class="btn-ghost" id="btn-add-local">添加本地音乐</button>
+              <button class="btn-ghost" id="btn-import-playlist">从服务器导入</button>
+            </div>
+          </div>
+          <div class="playlist-grid" id="playlist-grid"></div>
+          <div class="empty" id="playlist-empty">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <p>还没有歌单，点击「新建歌单」或「导入歌单」开始吧</p>
+          </div>
+          <!-- 歌单详情 -->
+          <div id="playlist-detail" class="playlist-detail" hidden>
+            <div class="pd-head">
+              <button class="link-btn" id="pd-back">← 返回歌单</button>
+              <h3 id="pd-title"></h3>
+              <div class="pd-search-wrap">
+                <input id="pd-search" class="pd-search" type="text" placeholder="在歌单内搜索…" autocomplete="off" />
+                <button class="pd-search-clear" id="pd-search-clear" type="button" title="清空" aria-label="清空" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="head-actions">
+                <button class="btn-ghost" id="pd-add-local">+ 本地音乐</button>
+                <button class="btn-ghost" id="pd-playall">播放全部</button>
+                <button class="btn-ghost danger" id="pd-delete">删除歌单</button>
+              </div>
+            </div>
+            <div class="song-list" id="pd-list"></div>
+            <div class="empty" id="pd-empty" hidden><p>歌单还没有歌曲</p></div>
+          </div>
+        </section>
+
+        <!-- 下载管理 -->
+        <section id="view-downloads" class="view">
+          <div class="result-head"><h2>下载管理</h2></div>
+          <div class="download-tabs">
+            <button class="dtab active" data-tab="running">进行中 <span id="d-running-count">0</span></button>
+            <button class="dtab" data-tab="done">已完成 <span id="d-done-count">0</span></button>
+          </div>
+          <div class="song-list" id="download-list"></div>
+          <div class="empty" id="download-empty">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+            <p>暂无下载任务，去搜索并下载无损音乐吧</p>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section id="view-settings" class="view">
+          <div class="result-head"><h2>设置</h2></div>
+          <div class="settings-card">
+            <div class="setting-row">
+              <div><h3>默认播放音质</h3><p>在线播放使用的音质（下载可单独选择）</p></div>
+              <select id="setting-play-br">
+                <option value="999">Hi-Res 无损</option>
+                <option value="740">无损 FLAC</option>
+                <option value="320">超高品质 320K</option>
+                <option value="192">高品质 192K</option>
+                <option value="128">标准 128K</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div><h3>界面风格</h3><p>选择配色风格，深色 / 浅色在左下角切换</p></div>
+              <select id="setting-skin">
+                <option value="aurora">极光 Aurora</option>
+                <option value="bamboo">青竹 Bamboo</option>
+                <option value="sunset">落日 Sunset</option>
+              </select>
+            </div>
+
+            <div class="setting-group-title">下载设置</div>
+
+            <div class="setting-row">
+              <div><h3>下载音质</h3><p>点击下载时的默认音质</p></div>
+              <select id="setting-dl-br">
+                <option value="999">Hi-Res 无损</option>
+                <option value="740">无损 FLAC</option>
+                <option value="320">超高品质 320K</option>
+                <option value="192">高品质 192K</option>
+                <option value="128">标准 128K</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div><h3>嵌入歌词</h3><p>下载时是否把歌词写入文件</p></div>
+              <select id="setting-dl-lyric">
+                <option value="1">下载歌词</option>
+                <option value="0">不下载歌词</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div><h3>文件名格式</h3><p>下载文件命名顺序</p></div>
+              <select id="setting-dl-name">
+                <option value="artist-name">歌手-歌曲名</option>
+                <option value="name-artist">歌曲名-歌手</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-dir-info">
+                <h3>下载目录</h3>
+                <p id="dl-dir-hint" class="dir-hint">选择一个文件夹，下载将直接保存到该目录（需 Chrome / Edge 浏览器支持）</p>
+              </div>
+              <button class="btn-ghost" id="btn-pick-dir">选择目录</button>
+            </div>
+
+            <div class="setting-group-title">QQ音乐账号</div>
+
+            <div class="setting-row">
+              <div>
+                <h3>登录状态 <span class="qq-state" id="qq-state">未配置</span></h3>
+                <p id="qq-state-desc">配置登录 Cookie 后，QQ音乐的歌曲可直接播放与下载（会员账号可获取无损）</p>
+              </div>
+              <div class="qq-actions">
+                <button class="btn-ghost" id="btn-qq-edit">配置</button>
+                <button class="btn-ghost danger" id="btn-qq-clear" hidden>清除</button>
+              </div>
+            </div>
+
+            <div class="qq-cookie-panel" id="qq-cookie-panel" hidden>
+              <ol class="qq-steps">
+                <li>电脑浏览器打开 <b>y.qq.com</b>，登录你的 QQ音乐账号</li>
+                <li>按 <b>F12</b> 打开开发者工具，切到 <b>Network / 网络</b> 面板</li>
+                <li>刷新页面，点击列表里任意一个请求（如 <code>musicu.fcg</code>）</li>
+                <li>在 <b>Request Headers</b> 中找到 <code>Cookie:</code> 这一行，<b>复制整行内容</b>（需含 <code>uin</code> 与 <code>qm_keyst</code>）</li>
+                <li>粘贴到下面输入框，点「保存」</li>
+              </ol>
+              <textarea id="qq-cookie-input" rows="4" placeholder="在此粘贴 Cookie，例如：uin=o0123456789; qm_keyst=...; qqmusic_key=..."></textarea>
+              <div class="qq-cookie-actions">
+                <button class="btn-primary" id="btn-qq-save">保存</button>
+                <button class="btn-ghost" id="btn-qq-cancel">取消</button>
+              </div>
+              <p class="qq-note">Cookie 仅保存在本机 <code>data/config.json</code>，不会上传到任何服务器；失效后重新复制一次即可。</p>
+            </div>
+
+            <div class="setting-row">
+              <div><h3>关于</h3><p>极光音乐播放器 · 无广告 · 无损下载</p></div>
+              <span class="ver">v1.1.0</span>
+            </div>
+            <p class="disclaimer">免责声明：本项目仅供学习交流使用，音乐资源版权归原作者所有，请支持正版音乐。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 右侧面板：歌词 / 队列 -->
+    <aside class="right-panel" id="right-panel" hidden>
+      <div class="panel-head">
+        <div class="panel-tabs">
+          <button class="ptab active" data-ptab="lyrics">歌词</button>
+          <button class="ptab" data-ptab="queue">播放队列 <span id="queue-count">0</span></button>
+        </div>
+        <button class="icon-btn" id="panel-close" title="关闭">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="pane" id="pane-lyrics">
+          <div class="lyrics-now">
+            <div class="lyrics-cover-wrap"><img id="lyrics-cover" alt="" /></div>
+            <h3 id="lyrics-title">未播放</h3>
+            <p id="lyrics-artist"></p>
+          </div>
+          <div class="lyrics-scroll" id="lyrics-scroll">
+            <div class="lyrics-lines" id="lyrics-lines">
+              <p class="l-line">暂无歌词</p>
+            </div>
+          </div>
+        </div>
+        <div class="pane" id="pane-queue" hidden>
+          <div class="queue-toolbar">
+            <label class="queue-check"><input type="checkbox" id="queue-select-all" /> 全选</label>
+            <button class="link-btn" id="queue-del-selected">删除选中</button>
+            <button class="link-btn danger" id="queue-clear-all">清空队列</button>
+          </div>
+          <div class="song-list" id="queue-list"></div>
+          <div class="empty" id="queue-empty">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <p>播放队列为空</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 播放器底栏 -->
+  <footer class="player-bar">
+    <div class="pb-left">
+      <div class="pb-cover" id="pb-cover">
+        <img id="pb-cover-img" alt="" />
+        <div class="pb-cover-disc" hidden></div>
+      </div>
+      <div class="pb-meta">
+        <div class="pb-title" id="pb-title">未播放</div>
+        <div class="pb-artist" id="pb-artist">—</div>
+      </div>
+      <button class="icon-btn like" id="btn-like" title="收藏" aria-label="收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+    </div>
+
+    <div class="pb-center">
+      <div class="pb-controls">
+        <div class="mode-wrap">
+          <button class="ctrl-btn mode-btn" id="btn-mode" title="播放模式">
+            <svg class="m-loop" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <svg class="m-one" viewBox="0 0 24 24" hidden><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M12 9.5v5"/><path d="M10.3 11.2l1.7-1.5"/></svg>
+            <svg class="m-shuffle" viewBox="0 0 24 24" hidden><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+          </button>
+          <div class="mode-menu" id="mode-menu" hidden></div>
+        </div>
+        <button class="ctrl-btn prev" id="btn-prev" title="上一首"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="m18 6-8 6 8 6z"/></svg></button>
+        <button class="ctrl-btn play" id="btn-play" title="播放/暂停">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button class="ctrl-btn next" id="btn-next" title="下一首"><svg viewBox="0 0 24 24"><path d="m7 6 8 6-8 6z"/><path d="M18 5v14"/></svg></button>
+        <div class="volume" id="volume">
+          <button class="icon-btn vol-btn" id="vol-btn" title="静音">
+            <svg class="v-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+            <svg class="v-low" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            <svg class="v-high" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+          <div class="vol-popup" id="vol-popup">
+            <span class="vol-pct" id="vol-pct">80%</span>
+            <div class="vol-vertical" id="vol-vertical">
+              <div class="vol-vfill" id="vol-vfill"></div>
+              <div class="vol-vthumb" id="vol-vthumb"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-progress">
+        <span class="pb-time" id="pb-cur">00:00</span>
+        <div class="progress-track" id="progress-track">
+          <div class="progress-buffered" id="progress-buffered"></div>
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-thumb" id="progress-thumb"></div>
+        </div>
+        <span class="pb-time" id="pb-dur">00:00</span>
+      </div>
+    </div>
+
+    <div class="pb-right">
+      <div class="quality-wrap">
+        <button class="pb-quality" id="pb-quality" title="选择播放音质">
+          <span id="pb-quality-text">320K</span>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="quality-menu" id="quality-menu" hidden></div>
+      </div>
+      <button class="icon-btn" id="btn-download" title="下载" aria-label="下载"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>
+      <button class="icon-btn" id="btn-lyrics" title="歌词" aria-label="歌词"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></button>
+      <button class="icon-btn" id="btn-queue" title="播放队列" aria-label="播放队列"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </footer>
+
+  <!-- 下载对话框 -->
+  <div class="modal-mask" id="download-modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>下载音乐</h3>
+        <button class="icon-btn" id="download-modal-close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="dl-song">
+          <img id="dl-cover" alt="" />
+          <div>
+            <h4 id="dl-name"></h4>
+            <p id="dl-artist"></p>
+          </div>
+        </div>
+        <p class="dl-label">选择音质</p>
+        <div class="quality-list" id="quality-list"></div>
+        <p class="dl-hint" id="dl-hint">下载将自动嵌入封面与歌词，文件名规范为「歌手名-歌曲名.扩展名」</p>
+        <button class="btn-primary" id="download-confirm">开始下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歌曲详情 -->
+  <div class="modal-mask" id="detail-modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>歌曲详情</h3>
+        <button class="icon-btn" id="detail-modal-close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-hero">
+          <img id="dt-cover" alt="" />
+          <div class="detail-meta">
+            <h4 id="dt-name"></h4>
+            <p id="dt-artist"></p>
+          </div>
+        </div>
+        <div class="detail-rows">
+          <div class="detail-row"><span>专辑</span><b id="dt-album">—</b></div>
+          <div class="detail-row"><span>来源</span><b id="dt-source">—</b></div>
+          <div class="detail-row"><span>音质</span><b id="dt-quality">—</b></div>
+        </div>
+        <p class="dl-hint">单曲详情 · 单击「最近播放」中的歌曲可再次打开此窗口</p>
+        <div class="detail-actions">
+          <button class="btn-primary" id="dt-play">播放</button>
+          <button class="btn-ghost" id="dt-add">加入歌单</button>
+          <button class="btn-ghost" id="dt-download">下载</button>
+          <button class="btn-ghost" id="dt-fav">收藏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加到歌单 -->
+  <div class="modal-mask" id="picker-modal" hidden>
+    <div class="modal picker-modal">
+      <div class="modal-head">
+        <h3>添加到歌单</h3>
+        <button class="icon-btn" id="picker-close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="picker-sub" id="picker-sub" hidden></p>
+        <div class="picker-list" id="picker-list"></div>
+        <div class="picker-new">
+          <input id="picker-new-name" type="text" placeholder="新建歌单名称" autocomplete="off" />
+          <button class="btn-ghost" id="picker-create">新建并加入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用文本输入 -->
+  <div class="modal-mask" id="ask-modal" hidden>
+    <div class="modal ask-modal">
+      <div class="modal-head">
+        <h3 id="ask-title">提示</h3>
+        <button class="icon-btn" id="ask-close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="ask-desc" id="ask-desc"></p>
+        <input id="ask-input" type="text" autocomplete="off" />
+        <div class="ask-actions">
+          <button class="btn-ghost" id="ask-cancel">取消</button>
+          <button class="btn-primary" id="ask-ok">确定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歌词全屏 -->
+  <div class="lyrics-overlay" id="lyrics-overlay" hidden>
+    <div class="lo-bg" id="lo-bg"></div>
+    <button class="icon-btn lo-close" id="lo-close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="lo-cover"><img id="lo-cover-img" alt="" /></div>
+    <h2 id="lo-title"></h2>
+    <p id="lo-artist"></p>
+    <div class="lo-scroll" id="lo-scroll"><div class="lyrics-lines" id="lo-lines"></div></div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/idb.js"></script>
+  <script src="js/audio-meta.js"></script>
+  <script src="js/select.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

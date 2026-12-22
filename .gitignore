@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist_*/
+data/
+_*.js
+_*.txt
+*.log
+vendor/go-music-api/cookies.json
+# 第三方二进制 (go-music-api.exe 体积 34MB, 从上游 Release 获取, 见 README)
+vendor/go-music-api/go-music-api.exe
+# 打包/图标中间产物 (仅保留 icon*.png / icon.ico / afterPack.js)
+build/logos*/
+build/preview-*.png
+build/shot-*.png
+build/logo-final.*
+build/rcedit-x64.exe
