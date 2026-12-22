@@ -5,6 +5,8 @@ data/
 _*.js
 _*.txt
 *.log
+# WorkBuddy 本地工作数据 (项目记忆等, 不提交)
+.workbuddy/
 vendor/go-music-api/cookies.json
 # 第三方二进制 (go-music-api.exe 体积 34MB, 从上游 Release 获取, 见 README)
 vendor/go-music-api/go-music-api.exe
