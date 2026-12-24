@@ -35,6 +35,20 @@
   - 三套风格：极光 Aurora（默认）/ 青竹 Bamboo / 落日 Sunset
   - 桌面端无边框自定义标题栏（深色毛玻璃，融入主题）
 
+## 软件截图
+
+<div align="center">
+
+| 首页 | 搜索 |
+| :---: | :---: |
+| <img src="./docs/screenshots/home.png" alt="首页" width="420" /> | <img src="./docs/screenshots/search.png" alt="搜索" width="420" /> |
+
+| 在线播放 | 歌词 |
+| :---: | :---: |
+| <img src="./docs/screenshots/playing.png" alt="在线播放" width="420" /> | <img src="./docs/screenshots/lyrics.png" alt="歌词" width="420" /> |
+
+</div>
+
 ## 项目简介
 
 一个第三方音乐播放器，内置本地服务，支持无损下载、封面歌词嵌入、桌面端（Electron）与网页端。
