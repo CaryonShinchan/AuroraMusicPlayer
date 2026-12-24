@@ -9,6 +9,14 @@
 [![GitHub release](https://img.shields.io/github/v/release/CaryonShinchan/AuroraMusicPlayer?style=for-the-badge&logo=github&label=Release&logoColor=white&color=1a67af)](https://github.com/CaryonShinchan/AuroraMusicPlayer/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge&color=6366f1)](./LICENSE)
 
+<br>
+
+[中文](./README.md) · [English](./README.en.md)
+
+</div>
+
+<div align="center">
+  <img src="./docs/screenshots/demo.gif" alt="极光音乐播放器演示" width="540" />
 </div>
 
 ## 主要功能
@@ -131,6 +139,10 @@ npm start
 | 微信赞赏 | 支付宝赞赏 |
 | :---: | :---: |
 | <img src="./docs/wechat.jpg" alt="微信赞赏码" width="220"> <br><small>喝杯咖啡继续干 ☕️</small> | <img src="./docs/alipay.jpg" alt="支付宝赞赏码" width="220"> <br><small>来杯奶茶吧~ 🧋</small> |
+
+## 支持项目 ⭐
+
+如果这个项目对你有帮助，欢迎点亮 **Star** ⭐，既是对作者的鼓励，也方便你随时回来找到它。
 
 ## 欢迎提 Issues
 
